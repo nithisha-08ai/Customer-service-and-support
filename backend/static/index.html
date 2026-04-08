@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Knowledge Base Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animate: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col">
+        <div class="p-6 border-b border-slate-800">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i data-lucide="book-open" class="w-6 h-6 text-indigo-400"></i>
+                KB Generator
+            </h1>
+        </div>
+        <nav class="flex-1 p-4 space-y-2">
+            <a href="#" onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg bg-indigo-600 text-white transition">
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+            </a>
+            <a href="#" onclick="switchTab('tickets')" id="nav-tickets" class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 text-slate-300 transition">
+                <i data-lucide="message-square"></i>
+                Support Tickets
+            </a>
+            <a href="#" onclick="switchTab('clusters')" id="nav-clusters" class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 text-slate-300 transition">
+                <i data-lucide="layers"></i>
+                Clusters
+            </a>
+            <a href="#" onclick="switchTab('knowledge-base')" id="nav-knowledge-base" class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-800 text-slate-300 transition">
+                <i data-lucide="library"></i>
+                Knowledge Base
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-y-auto">
+        <header class="bg-white border-b px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+            <h2 id="page-title" class="text-2xl font-semibold text-slate-800">Dashboard</h2>
+            <div class="flex gap-4">
+                <button onclick="seedData()" class="bg-indigo-50 border border-indigo-200 text-indigo-700 px-4 py-2 rounded-lg font-medium hover:bg-indigo-100 transition shadow-sm">
+                    <i data-lucide="database" class="w-4 h-4 inline-block mr-1"></i> Seed Data
+                </button>
+            </div>
+        </header>
+        
+        <div class="p-8 max-w-7xl mx-auto w-full">
+            
+            <!-- Dashboard Tab -->
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Stats Cards -->
+                     <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-center gap-4">
+                        <div class="bg-blue-100 p-4 rounded-lg text-blue-600"><i data-lucide="message-square"></i></div>
+                        <div><p class="text-slate-500 text-sm">Total Tickets</p><h3 class="text-2xl font-bold" id="stat-tickets">0</h3></div>
+                    </div>
+                     <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-center gap-4">
+                        <div class="bg-purple-100 p-4 rounded-lg text-purple-600"><i data-lucide="layers"></i></div>
+                        <div><p class="text-slate-500 text-sm">Active Clusters</p><h3 class="text-2xl font-bold" id="stat-clusters">0</h3></div>
+                    </div>
+                     <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-center gap-4">
+                        <div class="bg-green-100 p-4 rounded-lg text-green-600"><i data-lucide="book-open"></i></div>
+                        <div><p class="text-slate-500 text-sm">Articles Generated</p><h3 class="text-2xl font-bold" id="stat-articles">0</h3></div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Quick Setup Guide</h3>
+                    <p class="text-slate-600 mb-4">Welcome to the AI Knowledge Base Generator. To get started:</p>
+                    <ol class="list-decimal pl-5 space-y-2 text-slate-600">
+                        <li>Start by clicking <strong>Seed Data</strong> in the top right to generate some sample tickets.</li>
+                        <li>Head to the <strong>Clusters</strong> tab and click "Run Clustering Engine" to group similar tickets.</li>
+                        <li>Generate a KB Article for a cluster and view the result in the <strong>Knowledge Base</strong> tab!</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Tickets Tab -->
+            <div id="tab-tickets" class="tab-content">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="text-lg font-semibold text-slate-800">Recent Support Tickets</h3>
+                    </div>
+                    <div class="p-0">
+                        <table class="w-full text-left" id="tickets-table">
+                            <thead class="bg-slate-50 text-slate-500 text-sm">
+                                <tr>
+                                    <th class="px-6 py-3 font-medium">ID</th>
+                                    <th class="px-6 py-3 font-medium">Auto-Extracted Problem</th>
+                                    <th class="px-6 py-3 font-medium">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100" id="tickets-list">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clusters Tab -->
+            <div id="tab-clusters" class="tab-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold text-slate-800">Issue Clusters</h3>
+                    <button onclick="runClustering()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-indigo-700 transition shadow-sm">
+                        <i data-lucide="cpu" class="w-4 h-4 inline-block mr-1"></i> Run Clustering Engine
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="clusters-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Knowledge Base Tab -->
+            <div id="tab-knowledge-base" class="tab-content">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-lg font-semibold text-slate-800">Published Articles</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="articles-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
